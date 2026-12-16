@@ -287,13 +287,20 @@ function blocPhoto(infos, attachments) {
     const ext = path.extname(infos.photo.originalname).toLowerCase();
     const nom = path.basename(infos.photo.originalname);
 
-    attachments.push({ filename: nom, content: infos.photo.buffer });
+    const pieceJointe = {
+        filename: nom,
+        content: infos.photo.buffer,
+        contentType: infos.photo.mimetype,
+        contentDisposition: 'attachment',
+    };
+    attachments.push(pieceJointe);
 
     if (['.jpg', '.jpeg', '.png'].includes(ext)) {
-        attachments[attachments.length - 1].cid = 'photo@aesna';
-        return '<img src="cid:photo@aesna" alt="Photo de profil" width="200" style="display:block;max-width:220px;border-radius:12px;border:1px solid #d8e2ff;margin:0 auto;">';
+        pieceJointe.cid = 'photo@aesna';
+        return '<img src="cid:photo@aesna" alt="Photo de profil" width="200" style="display:block;max-width:220px;border-radius:12px;border:1px solid #d8e2ff;margin:0 auto;">'
+            + '<p style="font-size:13px;color:#737685;margin:10px 0 0;text-align:center;">La photo est aussi disponible en pièce jointe (téléchargeable).</p>';
     }
-    return '<p style="font-size:14px;color:#737685;margin:0;">Photo au format PDF : disponible en pièce jointe ci-dessous.</p>';
+    return '<p style="font-size:14px;color:#737685;margin:0;">Photo au format PDF : disponible en pièce jointe ci-dessous (téléchargeable).</p>';
 }
 
 function resultPage(success, errors) {
