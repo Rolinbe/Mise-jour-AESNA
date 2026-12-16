@@ -1,0 +1,148 @@
+/* ===================== Footer végétal AESNA ===================== */
+.aesna-footer {
+    position: relative;
+    width: 100%;
+    margin-top: auto;
+    padding: 32px 24px;
+    overflow: hidden;
+    background-image: url('/assets/vanille.jpg');
+    background-size: cover;
+    background-position: center center;
+    background-attachment: fixed;
+}
+
+/* Flou et profondeur sur la végétation */
+.aesna-footer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(18, 32, 13, 0.35);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+/* Bandeau glassmorphism */
+.footer-bandeau {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    width: 100%;
+    padding: 22px 44px;
+    border: 1px solid rgba(255, 255, 255, 0.70);
+    border-radius: 18px;
+    background: rgba(198, 232, 184, 0.42);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow:
+        0 12px 32px rgba(12, 34, 8, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    overflow: hidden;
+}
+
+/* Slogan + lignes décoratives */
+.footer-contenu {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-width: 0;
+}
+
+.footer-contenu::before,
+.footer-contenu::after {
+    content: "";
+    display: block;
+    width: 64px;
+    height: 1px;
+    flex-shrink: 0;
+    background: linear-gradient(90deg, transparent, rgba(18, 50, 10, 0.55));
+}
+
+.footer-contenu::after {
+    transform: rotate(180deg);
+}
+
+.footer-slogan {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 35px;
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+    color: #12320c;
+    white-space: nowrap;
+}
+
+/* Logo officiel circulaire */
+.footer-logo {
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, 0.80);
+    box-shadow: 0 6px 18px rgba(12, 34, 8, 0.28);
+}
+
+/* Formes décoratives façon feuilles */
+.feuille-deco {
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    border-radius: 70px 0 70px 0;
+    background: rgba(47, 107, 33, 0.16);
+    pointer-events: none;
+}
+
+.feuille-gauche {
+    left: -55px;
+    bottom: -70px;
+    transform: rotate(28deg);
+}
+
+.feuille-droite {
+    right: -45px;
+    top: -75px;
+    transform: rotate(200deg);
+}
+
+/* ===================== Mobile ===================== */
+@media (max-width: 767px) {
+    .aesna-footer {
+        padding: 20px 12px;
+    }
+
+    .footer-bandeau {
+        flex-direction: column;
+        gap: 16px;
+        padding: 20px 20px;
+        border-radius: 14px;
+    }
+
+    .footer-contenu {
+        gap: 10px;
+    }
+
+    .footer-contenu::before,
+    .footer-contenu::after {
+        width: 22px;
+    }
+
+    .footer-slogan {
+        font-size: 22px;
+        white-space: normal;
+        text-align: center;
+    }
+
+    .footer-logo {
+        width: 56px;
+        height: 56px;
+    }
+
+    .feuille-deco {
+        width: 90px;
+        height: 90px;
+    }
+}

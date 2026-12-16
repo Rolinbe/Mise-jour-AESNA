@@ -1,0 +1,110 @@
+/* ===================== Finitions tactiles ===================== */
+button,
+input,
+select,
+textarea {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button {
+    touch-action: manipulation;
+}
+
+/* ===================== Tablettes ===================== */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .form-layout {
+        padding: 30px 24px !important;
+        gap: 30px !important;
+    }
+
+    .field-row {
+        gap: 20px !important;
+    }
+}
+
+/* ===================== Téléphones ===================== */
+@media (max-width: 767px) {
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    main {
+        padding-top: 32px !important;
+        padding-bottom: 32px !important;
+    }
+
+    .logo-round {
+        width: 92px !important;
+        height: 92px !important;
+        border-width: 2px;
+    }
+
+    .intro-texte h1 {
+        font-size: 26px !important;
+    }
+
+    .intro-texte p {
+        font-size: 14px !important;
+        line-height: 1.5;
+    }
+
+    .form-container {
+        border-top-left-radius: 16px !important;
+        border-top-right-radius: 16px !important;
+        border-bottom-right-radius: 16px !important;
+        border-bottom-left-radius: 16px !important;
+    }
+
+    .form-layout {
+        padding: 22px 16px !important;
+        gap: 24px !important;
+    }
+
+    .field-row {
+        gap: 16px !important;
+    }
+
+    .ds-input {
+        min-height: 46px !important;
+        font-size: 16px !important;
+    }
+
+    .ds-dropzone {
+        min-height: 200px !important;
+        padding: 26px 14px !important;
+    }
+
+    .ds-dropzone p {
+        font-size: 13px !important;
+    }
+
+    .upload-confirmation:not(.hidden) {
+        font-size: 13px !important;
+        padding: 9px 12px !important;
+    }
+
+    .form-actions {
+        flex-direction: column !important;
+        gap: 12px !important;
+        margin-top: 8px !important;
+    }
+
+    .form-actions button {
+        width: 100% !important;
+    }
+}
+
+/* ===================== Petits téléphones ===================== */
+@media (max-width: 479px) {
+    .intro-texte h1 {
+        font-size: 23px !important;
+    }
+
+    .form-layout {
+        padding: 18px 14px !important;
+    }
+
+    .ds-dropzone {
+        min-height: 190px !important;
+    }
+}
