@@ -1,0 +1,25 @@
+{
+  "name": "AESNA-FIANARA",
+  "short_name": "AESNA",
+  "description": "Formulaire de saisie des données étudiant AESNA",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f8ee",
+  "theme_color": "#2f6b21",
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
