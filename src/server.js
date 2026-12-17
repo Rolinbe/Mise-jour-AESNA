@@ -131,7 +131,6 @@ app.post('/submit', upload.single('photo'), async (req, res) => {
 
     if (!nom) errors.push("Le champ Nom est obligatoire.");
     if (!prenom) errors.push("Le champ Prénom est obligatoire.");
-    if (!ce1 && !ce2) errors.push("Au moins l'un des deux numéros (N° CE 1 ou N° CE 2) est obligatoire.");
     if (!adresse) errors.push("Le champ Adresse est obligatoire.");
     if (!adresse_exacte) errors.push("Le champ Adresse exacte est obligatoire.");
     if (!tel1 && !tel2) errors.push("Au moins l'un des deux numéros de téléphone est obligatoire.");
