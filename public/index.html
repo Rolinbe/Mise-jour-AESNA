@@ -241,7 +241,7 @@
                         </div>
                         <div class="flex-1 flex flex-col gap-2">
                             <label class="font-label-md text-label-md text-on-surface" for="ce2">N° Carte Etudiant 2
-                            </label>
+                                <span class="text-outline">(Optionel)</span></label>
                             <input class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full" id="ce2"
                                 name="ce2" type="text">
                         </div>
@@ -276,7 +276,7 @@
                         </div>
                         <div class="flex-1 flex flex-col gap-2">
                             <label class="font-label-md text-label-md text-on-surface" for="tel2">Numéro-téléphone 2
-                            </label>
+                                <span class="text-outline">(Optionel)</span></label>
                             <input class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full" id="tel2"
                                 name="tel2" type="tel">
                         </div>
@@ -330,7 +330,7 @@
                         </div>
                         <div class="flex-1 flex flex-col gap-2 relative">
                             <label class="font-label-md text-label-md text-on-surface"
-                                for="etablissement2">Établissement 2 </label>
+                                for="etablissement2">Établissement 2 <span class="text-outline">(Optionel)</span></label>
                             <div class="relative">
                                 <select
                                     class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full appearance-none pr-10"
@@ -442,7 +442,7 @@
                         </div>
                         <div class="flex-1 flex flex-col gap-2">
                             <label class="font-label-md text-label-md text-on-surface"
-                                for="mention2">Mention 2</label>
+                                for="mention2">Mention 2 <span class="text-outline">(Optionel)</span></label>
                             <div id="mention2-select-container" class="relative">
                                 <select
                                     class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full appearance-none pr-10"
@@ -507,23 +507,53 @@
                             </div>
                         </div>
                     </div>
-                    <div class="flex flex-col md:w-1/2 gap-2 relative">
-                        <label class="font-label-md text-label-md text-on-surface" for="niveau">Niveau <span
-                                class="text-error ml-1">*</span></label>
-                        <div class="relative">
-                            <select
-                                class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full appearance-none pr-10"
-                                id="niveau" name="niveau" required="">
-                                <option value="">Sélectionner le niveau...</option>
-                                <option value="l1">L1</option>
-                                <option value="l2">L2</option>
-                                <option value="l3">L3</option>
-                                <option value="m1">M1</option>
-                                <option value="m2">M2</option>
-                            </select>
-                            <span
-                                class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline-variant pointer-events-none"
-                                data-icon="expand_more">expand_more</span>
+                    <div class="field-row flex flex-col md:flex-row gap-6">
+                        <div class="flex-1 flex flex-col gap-2 relative">
+                            <label class="font-label-md text-label-md text-on-surface" for="niveau1">Niveau 1 <span
+                                    class="text-error ml-1">*</span></label>
+                            <div class="relative">
+                                <select
+                                    class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full appearance-none pr-10"
+                                    id="niveau1" name="niveau1" required="">
+                                    <option value="">Sélectionner le niveau...</option>
+                                    <option value="l1">L1</option>
+                                    <option value="l2">L2</option>
+                                    <option value="l3">L3</option>
+                                    <option value="m1">M1</option>
+                                    <option value="m2">M2</option>
+                                </select>
+                                <span
+                                    class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline-variant pointer-events-none"
+                                    data-icon="expand_more">expand_more</span>
+                            </div>
+                        </div>
+                        <div class="flex-1 flex flex-col gap-2 relative">
+                            <label class="font-label-md text-label-md text-on-surface" for="niveau2">Niveau 2 <span
+                                    class="text-outline">(Optionel)</span></label>
+                            <div class="relative">
+                                <select
+                                    class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full appearance-none pr-10"
+                                    id="niveau2" name="niveau2">
+                                    <option value="">Sélectionner le niveau...</option>
+                                    <option value="l1">L1</option>
+                                    <option value="l2">L2</option>
+                                    <option value="l3">L3</option>
+                                    <option value="m1">M1</option>
+                                    <option value="m2">M2</option>
+                                </select>
+                                <span
+                                    class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline-variant pointer-events-none"
+                                    data-icon="expand_more">expand_more</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="field-row flex flex-col gap-2">
+                        <div class="flex-1 flex flex-col gap-2">
+                            <label class="font-label-md text-label-md text-on-surface" for="promotion">Promotion <span
+                                    class="text-error ml-1">*</span></label>
+                            <input class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full"
+                                id="promotion" name="promotion" type="text" placeholder="Nom de votre Promotion"
+                                required="">
                         </div>
                     </div>
                 </section>
