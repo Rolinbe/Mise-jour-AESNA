@@ -8,10 +8,8 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 
-// Maintenance activée par défaut en ligne (Vercel). En local, le site reste accessible.
-// Pour forcer un état : MAINTENANCE_MODE=true|false dans l'environnement.
-const MAINTENANCE_MODE = process.env.MAINTENANCE_MODE === 'true'
-    || (process.env.MAINTENANCE_MODE !== 'false' && !!process.env.VERCEL);
+// Maintenance désactivée par défaut. Pour activer : MAINTENANCE_MODE=true dans l'environnement.
+const MAINTENANCE_MODE = process.env.MAINTENANCE_MODE === 'true';
 
 function parseDateNaissance(value) {
     const text = String(value || '');
