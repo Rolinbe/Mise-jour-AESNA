@@ -8,6 +8,112 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 
+const MAINTENANCE_MODE = process.env.MAINTENANCE_MODE !== 'false';
+
+function maintenancePage() {
+    return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AESNA - Maintenance</title>
+    <meta name="theme-color" content="#1f4f16">
+    <link rel="icon" type="image/png" href="/assets/logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { color-scheme: light; }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            font-family: 'Manrope', Arial, sans-serif;
+            background-image: url('/assets/vanille.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        .card {
+            width: min(100%, 640px);
+            background: rgba(255, 254, 250, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(170, 193, 154, 0.70);
+            border-radius: 24px 24px 16px 16px;
+            box-shadow: 0 12px 40px rgba(28, 50, 18, 0.32);
+            padding: 40px 32px;
+            text-align: center;
+            color: #1a1c18;
+        }
+        .logo {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #ffffff;
+            box-shadow: 0 8px 24px rgba(28, 50, 18, 0.30);
+            margin-bottom: 20px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(201, 232, 184, 0.55);
+            color: #1d4a12;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+        h1 {
+            margin: 0 0 12px;
+            font-size: clamp(28px, 5vw, 40px);
+            line-height: 1.15;
+            color: #1f4f16;
+        }
+        p {
+            margin: 0;
+            font-size: 17px;
+            line-height: 1.7;
+            color: #43483f;
+        }
+        .footer {
+            margin-top: 28px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(170, 193, 154, 0.55);
+            font-size: 14px;
+            font-weight: 700;
+            color: #3f6832;
+            letter-spacing: 0.04em;
+        }
+    </style>
+</head>
+<body>
+    <main class="card" role="main" aria-labelledby="titre-maintenance">
+        <img class="logo" src="/assets/logo.png" alt="Logo AESNA">
+        <div class="badge">Maintenance en cours</div>
+        <h1 id="titre-maintenance">Site temporairement indisponible</h1>
+        <p>Le formulaire d'inscription AESNA est en cours de mise à jour. Merci de revenir un peu plus tard.</p>
+        <div class="footer">HO ELA VELOGNO AESNA</div>
+    </main>
+</body>
+</html>`;
+}
+
+app.use((req, res, next) => {
+    if (!MAINTENANCE_MODE) return next();
+    // Laisser passer les ressources nécessaires à la page de maintenance
+    if (req.path.startsWith('/assets/')) return next();
+    if (req.method === 'GET' || req.method === 'HEAD') {
+        return res.status(503).type('html').send(maintenancePage());
+    }
+    return res.status(503).send(resultPage(false, ["Le site est temporairement indisponible pour maintenance. Veuillez réessayer plus tard."]));
+});
+
 const transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {
