@@ -5,6 +5,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const uploadPreview = document.getElementById('upload-preview');
     let previewUrl = null;
     const form = document.querySelector('form');
+    const promotionInput = document.getElementById('promotion');
+    const photoRequiredStar = document.getElementById('photo-required-star');
+    const photoHint = document.getElementById('photo-hint');
+    const dateNaissanceInput = document.getElementById('date_lieu_naissance');
+    const cinInput = document.getElementById('cin');
+    const cinOptional = document.getElementById('cin-optional');
+    const cinRequired = document.getElementById('cin-required');
+    const cinHint = document.getElementById('cin-hint');
+    const chipRadios = Array.from(document.querySelectorAll('.chip-group__input'));
     const etablissement1 = document.getElementById('etablissement1');
     const etablissement2 = document.getElementById('etablissement2');
     const mentionFields = [
@@ -51,12 +60,93 @@ document.addEventListener('DOMContentLoaded', () => {
         : 'http://' + location.hostname + ':3000/submit';
     let selectedFiles = [];
 
+    function syncChipAria() {
+        chipRadios.forEach((radio) => {
+            radio.setAttribute('aria-checked', radio.checked ? 'true' : 'false');
+        });
+    }
+
+    chipRadios.forEach((radio) => radio.addEventListener('change', syncChipAria));
+    syncChipAria();
+
+    function parseDateNaissance(value) {
+        const text = String(value || '');
+        let match = text.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})\b/);
+        if (match) {
+            const date = new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]));
+            if (date.getFullYear() === Number(match[3]) && date.getMonth() === Number(match[2]) - 1
+                && date.getDate() === Number(match[1])) return date;
+            return null;
+        }
+        match = text.match(/\b(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})\b/);
+        if (match) {
+            const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+            if (date.getFullYear() === Number(match[1]) && date.getMonth() === Number(match[2]) - 1
+                && date.getDate() === Number(match[3])) return date;
+        }
+        return null;
+    }
+
+    function ageFromDate(date) {
+        if (!date || Number.isNaN(date.getTime())) return null;
+        const now = new Date();
+        let age = now.getFullYear() - date.getFullYear();
+        const monthDiff = now.getMonth() - date.getMonth();
+        if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < date.getDate())) age--;
+        return age;
+    }
+
+    function isMajeur() {
+        const age = ageFromDate(parseDateNaissance(dateNaissanceInput ? dateNaissanceInput.value : ''));
+        return age !== null && age >= 18;
+    }
+
+    function updateCinRequirement() {
+        const required = isMajeur();
+        if (cinInput) cinInput.required = required;
+        if (cinOptional) cinOptional.classList.toggle('hidden', required);
+        if (cinRequired) cinRequired.classList.toggle('hidden', !required);
+        if (cinHint) {
+            cinHint.textContent = required ? 'Obligatoire (personne majeure).' : 'Facultatif pour les mineurs.';
+            cinHint.classList.toggle('text-error', required);
+            cinHint.classList.toggle('text-outline', !required);
+        }
+    }
+
+    if (dateNaissanceInput) {
+        dateNaissanceInput.addEventListener('input', updateCinRequirement);
+        dateNaissanceInput.addEventListener('change', updateCinRequirement);
+        updateCinRequirement();
+    }
+
     function normalizeText(value) {
         return (value || '')
             .normalize('NFD')
             .replace(/[\u0300-\u036f]/g, '')
             .toLowerCase()
             .replace(/[^a-z0-9]/g, '');
+    }
+
+    function isPrenovicePromotion() {
+        return normalizeText(promotionInput ? promotionInput.value : '') === 'prenovice';
+    }
+
+    function updatePhotoRequirement() {
+        const required = isPrenovicePromotion();
+        if (photoRequiredStar) photoRequiredStar.classList.toggle('hidden', !required);
+        if (photoHint) {
+            photoHint.textContent = required
+                ? 'La photo est obligatoire pour la promotion Prenovice.'
+                : 'Obligatoire si la promotion est Prenovice.';
+            photoHint.classList.toggle('text-error', required);
+            photoHint.classList.toggle('text-outline', !required);
+        }
+    }
+
+    if (promotionInput) {
+        promotionInput.addEventListener('input', updatePhotoRequirement);
+        promotionInput.addEventListener('change', updatePhotoRequirement);
+        updatePhotoRequirement();
     }
 
     function getSelectedEtablissements() {
@@ -314,6 +404,21 @@ document.addEventListener('DOMContentLoaded', () => {
     if (form) {
         form.addEventListener('submit', function (e) {
             e.preventDefault();
+
+            if (isPrenovicePromotion() && selectedFiles.length === 0) {
+                const errorList = document.getElementById('liste-erreurs');
+                if (errorList) {
+                    errorList.innerHTML = '';
+                    const p = document.createElement('p');
+                    p.className = 'mb-2';
+                    p.textContent = '• La photo est obligatoire lorsque la promotion est Prenovice.';
+                    errorList.appendChild(p);
+                }
+                const modalError = document.getElementById('modal-erreur');
+                if (modalError) modalError.classList.remove('hidden');
+                return;
+            }
+
             const submitButton = form.querySelector('button[type="submit"]');
             if (submitButton) {
                 submitButton.disabled = true;

@@ -13,6 +13,38 @@ const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 const MAINTENANCE_MODE = process.env.MAINTENANCE_MODE === 'true'
     || (process.env.MAINTENANCE_MODE !== 'false' && !!process.env.VERCEL);
 
+function parseDateNaissance(value) {
+    const text = String(value || '');
+    let match = text.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})\b/);
+    if (match) {
+        const date = new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]));
+        if (date.getFullYear() === Number(match[3]) && date.getMonth() === Number(match[2]) - 1
+            && date.getDate() === Number(match[1])) return date;
+        return null;
+    }
+    match = text.match(/\b(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})\b/);
+    if (match) {
+        const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+        if (date.getFullYear() === Number(match[1]) && date.getMonth() === Number(match[2]) - 1
+            && date.getDate() === Number(match[3])) return date;
+    }
+    return null;
+}
+
+function ageFromDate(date) {
+    if (!date || Number.isNaN(date.getTime())) return null;
+    const now = new Date();
+    let age = now.getFullYear() - date.getFullYear();
+    const monthDiff = now.getMonth() - date.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < date.getDate())) age--;
+    return age;
+}
+
+function estMajeur(dateText) {
+    const age = ageFromDate(parseDateNaissance(dateText));
+    return age !== null && age >= 18;
+}
+
 function maintenancePage() {
     return `<!DOCTYPE html>
 <html lang="fr">
@@ -235,16 +267,18 @@ const MENTIONS = {
 };
 
 app.post('/submit', upload.single('photo'), async (req, res) => {
-    const { nom, prenom, ce1, ce2, adresse, adresse_exacte, tel1, tel2, etablissement1, etablissement2, mention1, mention2, niveau1, niveau2, promotion } = req.body;
+    const { nom_prenom, date_lieu_naissance, email, ce1, ce2, cin, adresse, adresse_exacte, tel1, tel2, etablissement1, etablissement2, mention1, mention2, niveau1, niveau2, promotion, membre_bureau } = req.body;
     const errors = [];
 
-    if (!nom) errors.push("Le champ Nom est obligatoire.");
-    if (!prenom) errors.push("Le champ Prénom est obligatoire.");
-    if (!adresse) errors.push("Le champ Adresse est obligatoire.");
+    if (!nom_prenom) errors.push("Le champ Nom et Prénom est obligatoire.");
+    if (!date_lieu_naissance) errors.push("Le champ Date et lieu de naissance est obligatoire.");
+    if (estMajeur(date_lieu_naissance) && !cin) errors.push("Le champ N° CIN est obligatoire pour les personnes majeures.");
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push("L'adresse mail n'est pas valide.");
+    if (!adresse) errors.push("Le champ Logement est obligatoire.");
     if (!adresse_exacte) errors.push("Le champ Adresse exacte est obligatoire.");
     if (!tel1 && !tel2) errors.push("Au moins l'un des deux numéros de téléphone est obligatoire.");
     if (!mention1) errors.push("Le champ Mention 1 est obligatoire.");
-    if (!['l1', 'l2', 'l3', 'm1', 'm2'].includes(niveau1)) errors.push("Le champ Niveau 1 est obligatoire.");
+    if (!['l1', 'l2', 'l3', 'm1', 'm2', 'm2r', 'doctorant'].includes(niveau1)) errors.push("Le champ Niveau 1 est obligatoire.");
     if (!promotion) errors.push("Le champ Promotion est obligatoire.");
     if (!etablissement1 && !etablissement2) errors.push("Au moins l'un des deux établissements est obligatoire.");
 
@@ -259,11 +293,23 @@ app.post('/submit', upload.single('photo'), async (req, res) => {
         errors.push(req.fileValidationError);
     }
 
+    const isPrenovice = (promotion || '').trim().toLowerCase() === 'prenovice';
+    if (isPrenovice && !photo && !req.fileValidationError) {
+        errors.push("La photo est obligatoire lorsque la promotion est Prenovice.");
+    }
+
     if (errors.length === 0) {
-        const niveaux = { l1: 'Licence 1', l2: 'Licence 2', l3: 'Licence 3', m1: 'Master 1', m2: 'Master 2' };
+        const niveaux = {
+            l1: 'Licence 1', l2: 'Licence 2', l3: 'Licence 3',
+            m1: 'Master 1', m2: 'Master 2', m2r: 'Master 2 (Recherche)', doctorant: 'Doctorant',
+        };
 
         const infos = {
-            nom: nom, prenom: prenom, ce1: ce1, ce2: ce2, adresse: adresse, adresse_exacte: adresse_exacte,
+            nom_prenom: nom_prenom,
+            date_lieu_naissance: date_lieu_naissance,
+            email: email,
+            ce1: ce1, ce2: ce2, cin: cin || null,
+            adresse: adresse, adresse_exacte: adresse_exacte,
             tel1: tel1, tel2: tel2,
             mention: MENTIONS[mention1] || mention1,
             mention2: MENTIONS[mention2] || mention2 || null,
@@ -272,6 +318,7 @@ app.post('/submit', upload.single('photo'), async (req, res) => {
             promotion: promotion || null,
             etablissement1: ETABLISSEMENTS[etablissement1] || etablissement1 || null,
             etablissement2: etablissement2 === 'autre' ? 'Autre' : (etablissement2 || null),
+            membre_bureau: membre_bureau || null,
             photo: photo,
         };
 
@@ -342,13 +389,15 @@ async function envoyerNotification(infos) {
                             <p style="font-size:14px;color:#051a3e;margin:0 0 20px;">Bonjour,<br>Une nouvelle inscription a été enregistrée dans le formulaire AESNA&nbsp;:</p>
 
                             ${carte('Identification',
-                                item('Nom', secu(infos.nom)) +
-                                item('Prénom', secu(infos.prenom)) +
+                                item('Nom et Prénom', secu(infos.nom_prenom)) +
+                                item('Date et lieu de naissance', secu(infos.date_lieu_naissance)) +
+                                item('Adresse mail', secu(infos.email)) +
                                 item('N° CE 1', secu(infos.ce1)) +
-                                item('N° CE 2', secu(infos.ce2)))}
+                                item('N° CE 2', secu(infos.ce2)) +
+                                item('N° CIN', secu(infos.cin)))}
 
                             ${carte('Coordonnées',
-                                item('Adresse', secu(infos.adresse)) +
+                                item('Logement', secu(infos.adresse)) +
                                 item('Adresse exacte', secu(infos.adresse_exacte)) +
                                 item('Téléphone 1', secu(infos.tel1)) +
                                 item('Téléphone 2', secu(infos.tel2)))}
@@ -363,6 +412,9 @@ async function envoyerNotification(infos) {
                                 item('Niveau 1', secu(infos.niveau1)) +
                                 item('Niveau 2', secu(infos.niveau2)) +
                                 item('Promotion', secu(infos.promotion)))}
+
+                            ${carte('Association',
+                                item('Memebre de bureau', secu(infos.membre_bureau)))}
 
                             <div style="background:#faf9ff;border:1px solid #e1e8ff;border-radius:12px;padding:16px 20px;">
                                 <div style="font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#003d9b;margin-bottom:10px;">Photo de profil</div>
@@ -387,7 +439,7 @@ async function envoyerNotification(infos) {
     await transporter.sendMail({
         from: process.env.MAIL_FROM,
         to: process.env.MAIL_TO,
-        subject: `Nouvelle inscription AESNA — ${infos.nom} ${infos.prenom}`.trim(),
+        subject: `Nouvelle inscription AESNA — ${infos.nom_prenom || ''}`.trim(),
         text: 'Une nouvelle inscription a été enregistrée. Ouvrez cet e-mail au format HTML pour voir les détails et la photo.',
         html: html,
         attachments: attachments,

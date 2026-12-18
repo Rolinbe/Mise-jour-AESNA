@@ -184,9 +184,10 @@
             },
         }
     </script>
-    <link rel="stylesheet" href="/css/styles.css?v=8">
+    <link rel="stylesheet" href="/css/styles.css?v=9">
     <link rel="stylesheet" href="/css/index-inline.css?v=6">
     <link rel="stylesheet" href="/css/form-layout.css?v=11">
+    <link rel="stylesheet" href="/css/chip-group.css?v=2">
     <link rel="stylesheet" href="/css/footer.css?v=1">
     <link rel="stylesheet" href="/css/responsive.css?v=1">
 </head>
@@ -215,19 +216,25 @@
                     <p class="text-helper-text font-helper-text text-outline mt-2">Les champs marqués d'un <span
                             class="required-star">*</span> sont
                         obligatoires.</p>
-                    <div class="field-row flex flex-col md:flex-row gap-6">
-                        <div class="flex-1 flex flex-col gap-2">
-                            <label class="font-label-md text-label-md text-on-surface" for="nom">Nom <span
-                                    class="text-error ml-1">*</span></label>
-                            <input class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full" id="nom"
-                                name="nom" required="" type="text">
-                        </div>
-                        <div class="flex-1 flex flex-col gap-2">
-                            <label class="font-label-md text-label-md text-on-surface" for="prenom">Prénom <span
-                                    class="text-error ml-1">*</span></label>
-                            <input class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full"
-                                id="prenom" name="prenom" required="" type="text">
-                        </div>
+                    <div class="field-full flex flex-col gap-2">
+                        <label class="font-label-md text-label-md text-on-surface" for="nom_prenom">Nom et Prénom <span
+                                class="text-error ml-1">*</span></label>
+                        <input class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full"
+                            id="nom_prenom" name="nom_prenom" required="" type="text"
+                            placeholder="Nom et prénom">
+                    </div>
+                    <div class="field-full flex flex-col gap-2">
+                        <label class="font-label-md text-label-md text-on-surface" for="date_lieu_naissance">Date et lieu de naissance <span
+                                class="text-error ml-1">*</span></label>
+                        <input class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full"
+                            id="date_lieu_naissance" name="date_lieu_naissance" required="" type="text"
+                            placeholder="JJ/MM/ANNEE à  Befandriana...">
+                    </div>
+                    <div class="field-full flex flex-col gap-2">
+                        <label class="font-label-md text-label-md text-on-surface" for="email">Adresse mail <span
+                                class="optional-label">(Optionel)</span></label>
+                        <input class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full"
+                            id="email" name="email" type="email" placeholder="ex: nom@exemple.com">
                     </div>
                     <p class="text-helper-text font-helper-text text-outline">N° Carte Étudiant (facultatif pour le moment si vous ne l'avez pas encore).</p>
                     <div class="field-row flex flex-col md:flex-row gap-6">
@@ -238,10 +245,18 @@
                         </div>
                         <div class="flex-1 flex flex-col gap-2">
                             <label class="font-label-md text-label-md text-on-surface" for="ce2">N° Carte Etudiant 2
-                                <span class="text-outline">(Optionel)</span></label>
+                                <span class="optional-label">(Optionel)</span></label>
                             <input class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full" id="ce2"
                                 name="ce2" type="text">
                         </div>
+                    </div>
+                    <div class="field-full flex flex-col gap-2">
+                        <label class="font-label-md text-label-md text-on-surface" for="cin">N° CIN <span
+                                class="optional-label" id="cin-optional">(Optionel)</span><span
+                                class="text-error ml-1 hidden" id="cin-required">*</span></label>
+                        <input class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full" id="cin"
+                            name="cin" type="text" placeholder="Facultatif pour les mineurs">
+                        <p class="text-helper-text font-helper-text text-outline mt-2" id="cin-hint">Facultatif pour les mineurs.</p>
                     </div>
                 </section>
                 <!-- Section 2: Coordonnées -->
@@ -249,18 +264,35 @@
                     <h2
                         class="font-label-bold text-label-bold text-secondary uppercase tracking-widest border-b border-surface-variant pb-3">
                         Coordonnées</h2>
-                    <div class="field-full flex flex-col gap-2">
-                        <label class="font-label-md text-label-md text-on-surface" for="adresse">Adresse <span
-                                class="text-error ml-1">*</span></label>
-                        <input class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full" id="adresse"
-                            name="adresse" type="text" required="" placeholder="ex: Batiment, Préfat ..">
+                    <div class="field-full">
+                        <div class="chip-group" role="radiogroup" aria-labelledby="logement-label" aria-required="true">
+                            <span class="chip-group__label" id="logement-label">Logement <span
+                                    class="chip-group__required">*</span></span>
+                            <div class="chip-group__options">
+                                <input class="chip-group__input" type="radio" role="radio" id="logement-batiment" name="adresse"
+                                    value="Bâtiment" required="">
+                                <label class="chip-group__chip" for="logement-batiment">Bâtiment</label>
+
+                                <input class="chip-group__input" type="radio" role="radio" id="logement-prefa" name="adresse"
+                                    value="Préfa">
+                                <label class="chip-group__chip" for="logement-prefa">Préfa</label>
+
+                                <input class="chip-group__input" type="radio" role="radio" id="logement-rplus" name="adresse"
+                                    value="R+">
+                                <label class="chip-group__chip" for="logement-rplus">R+</label>
+
+                                <input class="chip-group__input" type="radio" role="radio" id="logement-externe" name="adresse"
+                                    value="Externe">
+                                <label class="chip-group__chip" for="logement-externe">Externe</label>
+                            </div>
+                        </div>
                     </div>
                     <div class="field-full flex flex-col gap-2">
                         <label class="font-label-md text-label-md text-on-surface" for="adresse_exacte">Adresse exacte
                             <span class="text-error ml-1">*</span></label>
                         <input class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full"
                             id="adresse_exacte" name="adresse_exacte" type="text" required=""
-                            placeholder="ex: A200, B403">
+                            placeholder="A200, B204, Tanambao...">
                     </div>
                     <p class="text-helper-text font-helper-text text-outline mb-2">Au moins l'un des deux numéros est
                         obligatoire.</p>
@@ -273,7 +305,7 @@
                         </div>
                         <div class="flex-1 flex flex-col gap-2">
                             <label class="font-label-md text-label-md text-on-surface" for="tel2">Numéro-téléphone 2
-                                <span class="text-outline">(Optionel)</span></label>
+                                <span class="optional-label">(Optionel)</span></label>
                             <input class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full" id="tel2"
                                 name="tel2" type="tel">
                         </div>
@@ -327,7 +359,7 @@
                         </div>
                         <div class="flex-1 flex flex-col gap-2 relative">
                             <label class="font-label-md text-label-md text-on-surface"
-                                for="etablissement2">Établissement 2 <span class="text-outline">(Optionel)</span></label>
+                                for="etablissement2">Établissement 2 <span class="optional-label">(Optionel)</span></label>
                             <div class="relative">
                                 <select
                                     class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full appearance-none pr-10"
@@ -439,7 +471,7 @@
                         </div>
                         <div class="flex-1 flex flex-col gap-2">
                             <label class="font-label-md text-label-md text-on-surface"
-                                for="mention2">Mention 2 <span class="text-outline">(Optionel)</span></label>
+                                for="mention2">Mention 2 <span class="optional-label">(Optionel)</span></label>
                             <div id="mention2-select-container" class="relative">
                                 <select
                                     class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full appearance-none pr-10"
@@ -505,42 +537,75 @@
                         </div>
                     </div>
                     <div class="field-row flex flex-col md:flex-row gap-6">
-                        <div class="flex-1 flex flex-col gap-2 relative">
-                            <label class="font-label-md text-label-md text-on-surface" for="niveau1">Niveau 1 <span
-                                    class="text-error ml-1">*</span></label>
-                            <div class="relative">
-                                <select
-                                    class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full appearance-none pr-10"
-                                    id="niveau1" name="niveau1" required="">
-                                    <option value="">Sélectionner le niveau...</option>
-                                    <option value="l1">L1</option>
-                                    <option value="l2">L2</option>
-                                    <option value="l3">L3</option>
-                                    <option value="m1">M1</option>
-                                    <option value="m2">M2</option>
-                                </select>
-                                <span
-                                    class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline-variant pointer-events-none"
-                                    data-icon="expand_more">expand_more</span>
+                        <div class="flex-1">
+                            <div class="chip-group" role="radiogroup" aria-labelledby="niveau1-label"
+                                aria-required="true">
+                                <span class="chip-group__label" id="niveau1-label">Niveau 1 <span
+                                        class="chip-group__required">*</span></span>
+                                <div class="chip-group__options">
+                                    <input class="chip-group__input" type="radio" role="radio" id="niveau1-l1"
+                                        name="niveau1" value="l1" required="">
+                                    <label class="chip-group__chip" for="niveau1-l1">L1</label>
+
+                                    <input class="chip-group__input" type="radio" role="radio" id="niveau1-l2"
+                                        name="niveau1" value="l2">
+                                    <label class="chip-group__chip" for="niveau1-l2">L2</label>
+
+                                    <input class="chip-group__input" type="radio" role="radio" id="niveau1-l3"
+                                        name="niveau1" value="l3">
+                                    <label class="chip-group__chip" for="niveau1-l3">L3</label>
+
+                                    <input class="chip-group__input" type="radio" role="radio" id="niveau1-m1"
+                                        name="niveau1" value="m1">
+                                    <label class="chip-group__chip" for="niveau1-m1">M1</label>
+
+                                    <input class="chip-group__input" type="radio" role="radio" id="niveau1-m2"
+                                        name="niveau1" value="m2">
+                                    <label class="chip-group__chip" for="niveau1-m2">M2</label>
+
+                                    <input class="chip-group__input" type="radio" role="radio" id="niveau1-m2r"
+                                        name="niveau1" value="m2r">
+                                    <label class="chip-group__chip" for="niveau1-m2r">M2(Recherche)</label>
+
+                                    <input class="chip-group__input" type="radio" role="radio" id="niveau1-doctorant"
+                                        name="niveau1" value="doctorant">
+                                    <label class="chip-group__chip" for="niveau1-doctorant">Doctorant</label>
+                                </div>
                             </div>
                         </div>
-                        <div class="flex-1 flex flex-col gap-2 relative">
-                            <label class="font-label-md text-label-md text-on-surface" for="niveau2">Niveau 2 <span
-                                    class="text-outline">(Optionel)</span></label>
-                            <div class="relative">
-                                <select
-                                    class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full appearance-none pr-10"
-                                    id="niveau2" name="niveau2">
-                                    <option value="">Sélectionner le niveau...</option>
-                                    <option value="l1">L1</option>
-                                    <option value="l2">L2</option>
-                                    <option value="l3">L3</option>
-                                    <option value="m1">M1</option>
-                                    <option value="m2">M2</option>
-                                </select>
-                                <span
-                                    class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline-variant pointer-events-none"
-                                    data-icon="expand_more">expand_more</span>
+                        <div class="flex-1">
+                            <div class="chip-group" role="radiogroup" aria-labelledby="niveau2-label">
+                                <span class="chip-group__label" id="niveau2-label">Niveau 2 <span
+                                        class="optional-label">(Optionel)</span></span>
+                                <div class="chip-group__options">
+                                    <input class="chip-group__input" type="radio" role="radio" id="niveau2-l1"
+                                        name="niveau2" value="l1">
+                                    <label class="chip-group__chip" for="niveau2-l1">L1</label>
+
+                                    <input class="chip-group__input" type="radio" role="radio" id="niveau2-l2"
+                                        name="niveau2" value="l2">
+                                    <label class="chip-group__chip" for="niveau2-l2">L2</label>
+
+                                    <input class="chip-group__input" type="radio" role="radio" id="niveau2-l3"
+                                        name="niveau2" value="l3">
+                                    <label class="chip-group__chip" for="niveau2-l3">L3</label>
+
+                                    <input class="chip-group__input" type="radio" role="radio" id="niveau2-m1"
+                                        name="niveau2" value="m1">
+                                    <label class="chip-group__chip" for="niveau2-m1">M1</label>
+
+                                    <input class="chip-group__input" type="radio" role="radio" id="niveau2-m2"
+                                        name="niveau2" value="m2">
+                                    <label class="chip-group__chip" for="niveau2-m2">M2</label>
+
+                                    <input class="chip-group__input" type="radio" role="radio" id="niveau2-m2r"
+                                        name="niveau2" value="m2r">
+                                    <label class="chip-group__chip" for="niveau2-m2r">M2(Recherche)</label>
+
+                                    <input class="chip-group__input" type="radio" role="radio" id="niveau2-doctorant"
+                                        name="niveau2" value="doctorant">
+                                    <label class="chip-group__chip" for="niveau2-doctorant">Doctorant</label>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -549,18 +614,31 @@
                             <label class="font-label-md text-label-md text-on-surface" for="promotion">Promotion <span
                                     class="text-error ml-1">*</span></label>
                             <input class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full"
-                                id="promotion" name="promotion" type="text" placeholder="Nom de votre Promotion"
+                                id="promotion" name="promotion" type="text" placeholder="ex: Novice..."
                                 required="">
                         </div>
                     </div>
                 </section>
-                <!-- Section 5: Documents -->
+                <!-- Section 5: Association -->
+                <section class="flex flex-col gap-6">
+                    <h2
+                        class="font-label-bold text-label-bold text-secondary uppercase tracking-widest border-b border-surface-variant pb-3">
+                        Association</h2>
+                    <div class="field-full flex flex-col gap-2">
+                        <label class="font-label-md text-label-md text-on-surface" for="membre_bureau">Memebre de bureau <span
+                                class="optional-label">(Optionel)</span></label>
+                        <input class="ds-input rounded-md px-4 py-2.5 font-body-md text-on-surface w-full"
+                            id="membre_bureau" name="membre_bureau" type="text" placeholder="Poste">
+                    </div>
+                </section>
+                <!-- Section 6: Documents -->
                 <section class="flex flex-col gap-6">
                     <h2
                         class="font-label-bold text-label-bold text-secondary uppercase tracking-widest border-b border-surface-variant pb-3">
                         Documents</h2>
                     <div class="flex flex-col gap-3">
-                        <label class="font-label-md text-label-md text-on-surface">Pièces jointes</label>
+                        <label class="font-label-md text-label-md text-on-surface" id="photo-label">Pièces jointes <span id="photo-required-star" class="text-error ml-1 hidden">*</span></label>
+                        <p class="text-helper-text font-helper-text text-outline" id="photo-hint">Obligatoire si la promotion est Prenovice.</p>
                         <div class="ds-dropzone rounded-xl p-12 flex flex-col items-center justify-center cursor-pointer text-center group"
                             id="upload-zone">
                             <div
@@ -636,7 +714,7 @@
             <span class="feuille-deco feuille-droite" aria-hidden="true"></span>
         </div>
     </footer>
-        <script src="/js/script.js?v=13"></script>
+        <script src="/js/script.js?v=16"></script>
 
 </body>
 
