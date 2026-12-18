@@ -8,7 +8,10 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 
-const MAINTENANCE_MODE = process.env.MAINTENANCE_MODE !== 'false';
+// Maintenance activée par défaut en ligne (Vercel). En local, le site reste accessible.
+// Pour forcer un état : MAINTENANCE_MODE=true|false dans l'environnement.
+const MAINTENANCE_MODE = process.env.MAINTENANCE_MODE === 'true'
+    || (process.env.MAINTENANCE_MODE !== 'false' && !!process.env.VERCEL);
 
 function maintenancePage() {
     return `<!DOCTYPE html>
