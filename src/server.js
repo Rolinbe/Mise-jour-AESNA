@@ -264,8 +264,26 @@ const MENTIONS = {
     39: 'Autre...',
 };
 
+function isAutreValue(value) {
+    const v = String(value || '').trim().toLowerCase();
+    return v === 'autre' || v === 'autre...';
+}
+
+function pickManualOrSelect(value) {
+    if (Array.isArray(value)) {
+        // When "Autre" is selected, both the select value and the manual input share the same name.
+        const manual = value.find((v) => v && !isAutreValue(String(v)));
+        return String(manual || '').trim();
+    }
+    return String(value || '').trim();
+}
+
 app.post('/submit', upload.single('photo'), async (req, res) => {
-    const { nom_prenom, date_lieu_naissance, email, ce1, ce2, cin, adresse, adresse_exacte, tel1, tel2, etablissement1, etablissement2, mention1, mention2, niveau1, niveau2, promotion, membre_bureau } = req.body;
+    const { nom_prenom, date_lieu_naissance, email, ce1, ce2, cin, adresse, adresse_exacte, tel1, tel2, niveau1, niveau2, promotion, membre_bureau } = req.body;
+    const etablissement1 = pickManualOrSelect(req.body.etablissement1);
+    const etablissement2 = pickManualOrSelect(req.body.etablissement2);
+    const mention1 = pickManualOrSelect(req.body.mention1);
+    const mention2 = pickManualOrSelect(req.body.mention2);
     const errors = [];
 
     if (!nom_prenom) errors.push("Le champ Nom et Prénom est obligatoire.");
@@ -275,10 +293,10 @@ app.post('/submit', upload.single('photo'), async (req, res) => {
     if (!adresse) errors.push("Le champ Logement est obligatoire.");
     if (!adresse_exacte) errors.push("Le champ Adresse exacte est obligatoire.");
     if (!tel1 && !tel2) errors.push("Au moins l'un des deux numéros de téléphone est obligatoire.");
+    if (!etablissement1 && !etablissement2) errors.push("Au moins l'un des deux établissements est obligatoire.");
     if (!mention1) errors.push("Le champ Mention 1 est obligatoire.");
     if (!['l1', 'l2', 'l3', 'm1', 'm2', 'm2r', 'doctorant'].includes(niveau1)) errors.push("Le champ Niveau 1 est obligatoire.");
     if (!promotion) errors.push("Le champ Promotion est obligatoire.");
-    if (!etablissement1 && !etablissement2) errors.push("Au moins l'un des deux établissements est obligatoire.");
 
     let photo = null;
     if (req.file) {
@@ -315,7 +333,7 @@ app.post('/submit', upload.single('photo'), async (req, res) => {
             niveau2: niveaux[niveau2] || niveau2 || null,
             promotion: promotion || null,
             etablissement1: ETABLISSEMENTS[etablissement1] || etablissement1 || null,
-            etablissement2: etablissement2 === 'autre' ? 'Autre' : (etablissement2 || null),
+            etablissement2: ETABLISSEMENTS[etablissement2] || etablissement2 || null,
             membre_bureau: membre_bureau || null,
             photo: photo,
         };

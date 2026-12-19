@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
             manualContainer: document.getElementById('mention1-manual-container'),
             manualInput: document.getElementById('mention1Manual'),
             warning: document.getElementById('mention1-warning'),
-            manual: false,
+            manual: true,
             required: true,
         },
         {
@@ -215,7 +215,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function isAutreValue(value) {
-        return normalizeText(value) === 'autre';
+        const v = normalizeText(value);
+        return v === 'autre' || v === 'autre...';
     }
 
     function toggleEtablissementField(field) {
@@ -238,13 +239,24 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!field.manual) return;
         if (!field.select || !field.manualInput || !field.selectContainer || !field.manualContainer || !etablissement2) return;
 
-        const isOther = [etablissement1, etablissement2].some((select) => select && isAutreValue(select.value));
-        if (isOther) {
+        const etablissementIsOther = [etablissement1, etablissement2].some((select) => select && isAutreValue(select.value));
+        const mentionIsOther = isAutreValue(field.select.value);
+
+        if (etablissementIsOther) {
+            // Établissement "Autre" => mention saisie manuellement (obligatoire pour mention 1)
             field.selectContainer.classList.add('hidden');
             field.manualContainer.classList.remove('hidden');
             field.select.disabled = true;
             field.select.required = false;
             field.select.selectedIndex = 0;
+            field.manualInput.disabled = false;
+            field.manualInput.required = field.required;
+        } else if (mentionIsOther) {
+            // Mention "Autre..." choisie dans la liste => saisie manuelle
+            field.selectContainer.classList.remove('hidden');
+            field.manualContainer.classList.remove('hidden');
+            field.select.disabled = false;
+            field.select.required = field.required;
             field.manualInput.disabled = false;
             field.manualInput.required = field.required;
         } else {
@@ -279,6 +291,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 field._warningTimer = setTimeout(() => field.warning.classList.add('hidden'), 4000);
             }
         });
+        field.select.addEventListener('change', () => toggleMentionField(field));
     });
 
     function preventDefaults(e) {
